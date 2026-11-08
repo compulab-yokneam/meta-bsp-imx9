@@ -6,7 +6,6 @@ SRC_URI = " \
     file://80-wifi-powersave.rules \
 "
 
-
 do_install() {
     install -d ${D}${sysconfdir}/udev/rules.d
     install -m 0644 ${UNPACKDIR}/80-wifi-powersave.rules ${D}${sysconfdir}/udev/rules.d/
