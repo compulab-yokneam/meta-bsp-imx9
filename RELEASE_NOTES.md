@@ -27,8 +27,7 @@ kernel and U-Boot revisions below.
   with the RT support already present in the new kernel.
 - Reused common i.MX93 DT includes across UCM, MCM and IOT-LINK; kept carrier,
   camera, display and optional ML definitions separate.
-- Replaced custom configuration overwrites with `kernel-yocto` and SCC features.
-  The baseline is `compulab_v8_defconfig`, followed by `compulab_add.config`,
+- Updated configuration with the baseline `compulab_v8_defconfig`, followed by `compulab_add.config`,
   `compulab_rem.config`, `cl-imx93-prune.cfg`, and the optional RT policy.
   Customer fragments appended through a `.bbappend` are processed after the
   CompuLab policy; dependency resolution still applies.
@@ -38,7 +37,7 @@ kernel and U-Boot revisions below.
   and in-tree `fitimage-imx93.config` settings. Yocto packages it as
   `kernel-fitimage` and copies the regular `fitImage` file into the WIC boot
   partition.
-- Added IOT-LINK FIT integration and EEPROM-selected CAN/RS-485 overlays for
+- Added IOT-LINK FIT image and EEPROM-selected CAN/RS-485 overlays for
   `FARS4`, `FACAN`, `FBRS4` and `FBCAN` options.
 - Updated WLAN firmware
 
