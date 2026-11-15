@@ -15,6 +15,10 @@ KERNEL_FEATURES:append = "${@bb.utils.contains('DISTRO_FEATURES', 'yebian', ' fi
 
 LOCALVERSION:append:iot-link = "-rt"
 
+# Export the same suffix through kernel-localversion to external module builds.
+# Otherwise make-mod-scripts regenerates utsrelease.h without this suffix.
+KERNEL_LOCALVERSION = "${LOCALVERSION}"
+
 do_configure:append:iot-link() {
     if [ "${MACHINE}" = "iot-link" ]; then
         if ! grep -q '^CONFIG_PREEMPT_RT=y$' ${B}/.config; then
