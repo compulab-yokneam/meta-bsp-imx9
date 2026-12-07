@@ -1,4 +1,5 @@
 SUMMARY = "Update the CompuLab i.MX93 eMMC bootloader before booting Linux"
+COMPATIBLE_MACHINE = "^iot-link$"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
@@ -34,10 +35,6 @@ python do_compile() {
             bb.fatal(f"Boot update template is missing {placeholder}: {source}")
     boards = {
         "iot-link": [("iot-link.dtb", "iot-link")],
-        "cl-imx93": [
-            ("ucm-imx93.dtb", "ucm-imx93"),
-            ("sbc-mcm-imx93.dtb", "mcm-imx93"),
-        ],
     }
     machine = d.getVar("MACHINE")
     if machine not in boards:
