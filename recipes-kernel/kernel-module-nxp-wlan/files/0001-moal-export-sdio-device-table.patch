@@ -1,0 +1,20 @@
+From: CompuLab <support@compulab.com>
+Subject: [PATCH] moal: export SDIO device table for module aliases
+
+The SDIO driver matches wlan_ids after manual insertion, but does not export
+the table to modpost. Export it so depmod and udev can match supported cards,
+including AW-CM276NF (02df:9141), to moal.
+
+Upstream-Status: Pending
+
+diff --git a/mlinux/moal_sdio_mmc.c b/mlinux/moal_sdio_mmc.c
+--- a/mlinux/moal_sdio_mmc.c
++++ b/mlinux/moal_sdio_mmc.c
+@@ -157,6 +157,7 @@ static const struct sdio_device_id wlan_ids[] = {
+ #endif
+ 	{},
+ };
++MODULE_DEVICE_TABLE(sdio, wlan_ids);
+ 
+ 
+ int woal_sdio_probe(struct sdio_func *func, const struct sdio_device_id *id);
