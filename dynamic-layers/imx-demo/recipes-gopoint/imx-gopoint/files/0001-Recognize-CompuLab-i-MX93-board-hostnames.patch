@@ -1,0 +1,25 @@
+From: CompuLab <support@compulab.com>
+Subject: [PATCH] Recognize CompuLab i.MX93 board hostnames
+
+GoPoint extracts the first hyphen-separated part of the hostname to
+identify the SoC. For the MCM, UCM and unified i.MX93 EVK hostnames that
+would select the carrier prefix and hide all i.MX93 demos. Recognize
+their -imx93 suffix before applying the original parsing rules.
+
+Upstream-Status: Pending
+---
+ engine/DemoPage.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/engine/DemoPage.cpp b/engine/DemoPage.cpp
+--- a/engine/DemoPage.cpp
++++ b/engine/DemoPage.cpp
+@@ -118,6 +118,8 @@ void DemoPage::loadJsonData()
+     QJsonValue jv, jv1, jv2, jv3, jv4;
+     QJsonObject jo, jo1, jo2;
+     QString board = QHostInfo::localHostName().toLocal8Bit();
++    if (board.endsWith("-imx93"))
++        board = "imx93";
+     // If Demo Launcher is not running on i.MX board, set it to 7ulp
+     if (!board.contains("imx"))
+         board = "imx7ulpevk";
