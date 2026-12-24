@@ -9,6 +9,7 @@ require recipes-fsl/images/imx-image-core.bb
 # WKS variants instead consume IMAGE_BOOT_FILES from the deploy directory.
 IMAGE_INSTALL:append:iot-link = " imx93-boot-update-script"
 IMAGE_INSTALL:append:iot-link = " nxp-wireless-init"
+IMAGE_INSTALL:append:cl-imx93 = " gstreamer1.0-plugins-bad-waylandsink"
 IMAGE_BOOT_FILES:append:compulab-mx93 = " imx-boot"
 IMAGE_BOOT_FILES:append:iot-link = " boot.scr"
 WKS_FILE_DEPENDS:append:iot-link = " imx93-boot-update-script"
