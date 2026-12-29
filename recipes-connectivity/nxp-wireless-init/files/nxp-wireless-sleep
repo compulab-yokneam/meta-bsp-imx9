@@ -1,33 +1,73 @@
 #!/bin/sh
-# IOT-LINK loses the IW612 SDIO link during deep suspend.
+# Bring the supported NXP SDIO radio stack back after systemd sleep.
 set -eu
+umask 077
 state=/run/nxp-wireless-sleep
-case "$1" in
-    pre)
-        [ -d /sys/module/moal ] || exit 0
-        [ -d /sys/module/btnxpuart ] || exit 0
-        # modprobe -r also removes the moal soft dependency too early.
-        rmmod btnxpuart
-        trap '/usr/libexec/nxp-wireless-init' EXIT
-        # NetworkManager can bring the interface back up during teardown.
-        for attempt in 1 2 3 4 5; do
-            for iface in wlan0 uap0 wfd0; do
-                if [ -d "/sys/class/net/$iface" ]; then
-                    ip link set "$iface" down
-                fi
-            done
-            if modprobe -r moal; then
+
+loaded() {
+    grep -q "^$1 " /proc/modules
+}
+
+restore_modules() {
+    [ -s "$state" ] || return 0
+    failed=0
+    # Load WLAN and its firmware before either Bluetooth transport.
+    for module in moal mwifiex_sdio btmrvl_sdio btnxpuart; do
+        grep -qx "$module" "$state" || continue
+        loaded "$module" && continue
+        if [ "$module" = btnxpuart ] && loaded moal && [ -x @LIBEXECDIR@/nxp-wireless-init ]; then
+            @LIBEXECDIR@/nxp-wireless-init || failed=1
+        else
+            modprobe "$module" || failed=1
+        fi
+    done
+    [ "$failed" = 0 ] || return 1
+    rm -f "$state"
+}
+
+bring_wlan_down() {
+    for iface in /sys/class/net/*; do
+        for link in "$iface/device/driver/module" "$iface/phy80211/device/driver/module"; do
+            [ -L "$link" ] || continue
+            driver=$(readlink -f "$link") || continue
+            if [ "${driver##*/}" = "$1" ]; then
+                ip link set "${iface##*/}" down || return 1
                 break
             fi
-            sleep 1
         done
-        [ ! -d /sys/module/moal ] || exit 1
-        touch "$state"
+    done
+}
+
+case "${1:-}" in
+    pre)
+        # A board with neither WLAN driver loaded has nothing to suspend here.
+        if ! loaded moal && ! loaded mwifiex_sdio; then
+            exit 0
+        fi
+        # Retain any recovery information from an earlier failed resume.
+        restore_modules
+        trap 'restore_modules' EXIT
+        for module in btnxpuart btmrvl_sdio moal mwifiex_sdio; do
+            loaded "$module" || continue
+            for attempt in 1 2 3 4 5; do
+                case "$module" in
+                    moal|mwifiex_sdio) bring_wlan_down "$module" ;;
+                esac
+                # Avoid following Bluetooth's WLAN soft dependency on unload.
+                if rmmod "$module"; then
+                    echo "$module" >> "$state"
+                    break
+                fi
+                sleep 1
+            done
+            if loaded "$module"; then
+                echo "Failed to unload $module before sleep" >&2
+                exit 1
+            fi
+        done
         trap - EXIT
         ;;
     post)
-        [ -f "$state" ] || exit 0
-        /usr/libexec/nxp-wireless-init
-        rm -f "$state"
+        restore_modules
         ;;
 esac
