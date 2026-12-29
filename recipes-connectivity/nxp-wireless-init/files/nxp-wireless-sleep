@@ -1,0 +1,33 @@
+#!/bin/sh
+# IOT-LINK loses the IW612 SDIO link during deep suspend.
+set -eu
+state=/run/nxp-wireless-sleep
+case "$1" in
+    pre)
+        [ -d /sys/module/moal ] || exit 0
+        [ -d /sys/module/btnxpuart ] || exit 0
+        # modprobe -r also removes the moal soft dependency too early.
+        rmmod btnxpuart
+        trap '/usr/libexec/nxp-wireless-init' EXIT
+        # NetworkManager can bring the interface back up during teardown.
+        for attempt in 1 2 3 4 5; do
+            for iface in wlan0 uap0 wfd0; do
+                if [ -d "/sys/class/net/$iface" ]; then
+                    ip link set "$iface" down
+                fi
+            done
+            if modprobe -r moal; then
+                break
+            fi
+            sleep 1
+        done
+        [ ! -d /sys/module/moal ] || exit 1
+        touch "$state"
+        trap - EXIT
+        ;;
+    post)
+        [ -f "$state" ] || exit 0
+        /usr/libexec/nxp-wireless-init
+        rm -f "$state"
+        ;;
+esac
