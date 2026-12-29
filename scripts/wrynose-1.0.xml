@@ -21,8 +21,8 @@
     <linkfile src="tools/compulab-setup-env" dest="compulab-setup-env" />
   </project>
   <project name="meta-clang" path="sources/meta-clang" remote="kraj" revision="78c5e12f08198f4f257a9348516d2103cd617c1d" upstream="wrynose" />
-  <project name="meta-compulab" path="sources/meta-compulab" remote="compulab" revision="122bc5fb352c3df0f432ccc1bc2e1b5fea5c3ffb" upstream="wrynose" dest-branch="wrynose" groups="local::meta-bsp-imx9" />
-  <project name="meta-compulab-bsp" path="sources/meta-compulab-bsp" remote="compulab" revision="950ae02e22b193e47b89e273092639f43ec47523" upstream="wrynose" dest-branch="wrynose" groups="local::meta-bsp-imx9" />
+  <project name="meta-compulab" path="sources/meta-compulab" remote="compulab" revision="122bc5fb352c3df0f432ccc1bc2e1b5fea5c3ffb" upstream="release/wrynose-1.0" dest-branch="release/wrynose-1.0" groups="local::meta-bsp-imx9" />
+  <project name="meta-compulab-bsp" path="sources/meta-compulab-bsp" remote="compulab" revision="950ae02e22b193e47b89e273092639f43ec47523" upstream="release/wrynose-1.0" dest-branch="release/wrynose-1.0" groups="local::meta-bsp-imx9" />
   <project name="meta-compulab-uefi" path="sources/meta-compulab-uefi" remote="compulab" revision="8c4a1077729f10c5bdea0a814cfc7bf062667ed7" upstream="wrynose" dest-branch="wrynose" groups="local::meta-bsp-imx9" />
   <project name="meta-freescale" path="sources/meta-freescale" remote="community" revision="3949624f36cbc5b7fd4033ce5ef001d83fc1a3e9" upstream="master" />
   <project name="meta-freescale-3rdparty" path="sources/meta-freescale-3rdparty" remote="community" revision="3358b11ef81d52b9c9972d454dd43c120cbbdaf5" upstream="master" />
