@@ -1,78 +1,89 @@
-## Supported Compulab Products
-* [MCM-iMX93 - i.MX93 SMD System-on-Module](https://www.compulab.com/products/computer-on-modules/mcm-imx93-nxp-i-mx-93-som-smd-system-on-module/)
-* [UCM-iMX93L - NXP iMX9 System-on-Module](https://www.compulab.com/products/computer-on-modules/ucm-imx93l-nxp-imx9-som-system-on-module/)
-* [IOT-LINK Industrial IoT Gateway](https://www.compulab.com/products/iot-gateways/iot-link-industrial-iot-gateway/)
+# CompuLab i.MX93 Yocto Linux BSP
 
-## Build Host Requirements
-Preferred OS for build host is Ubuntu 22.04.<br>
-It can be utilized with Docker: https://github.com/compulab-yokneam/yocker
+The Wrynose 1.0 BSP uses Yocto 6.0 and NXP BSP 6.18.20-2.0.0.
 
-## Initialize the release candidate
+| Product | BitBake machine | External installation media |
+|---|---|---|
+| [UCM-i.MX93 EVK](https://mediawiki.compulab.com/w/index.php?title=UCM-iMX93_NXP_iMX93_Linux_Resources) | `cl-imx93` | microSD |
+| [MCM-i.MX93 EVK](https://mediawiki.compulab.com/w/index.php?title=MCM-iMX93_NXP_iMX93_Linux_Resources) | `cl-imx93` | microSD |
+| [IOT-LINK](https://mediawiki.compulab.com/w/index.php?title=IOT-LINK_Yocto_Linux) | `iot-link` | USB storage |
 
-Use the same manifest for the UCM and MCM EVKs and for IOT-LINK.
+The EVKs share one image. U-Boot detects the platform and selects the board DT.
+IOT-LINK uses its own image with the PREEMPT_RT kernel.
+
+## Build host
+
+Use an Ubuntu 22.04 build host or the [CompuLab Yocker environment](https://github.com/compulab-yokneam/yocker).
+Install Git, Google repo and Zstandard on the host.
+
+## Fetch and build
+
+Use the Wrynose manifest in a fresh checkout for this release.
 
 ```sh
-mkdir compulab-nxp-bsp && cd compulab-nxp-bsp
-repo init -u https://github.com/compulab-yokneam/meta-bsp-imx9.git -b release/wrynose-1.0-rc1 -m scripts/wrynose-1.0-rc1.xml
+mkdir compulab-wrynose
+cd compulab-wrynose
+repo init -u https://github.com/compulab-yokneam/meta-bsp-imx9.git -b release/wrynose-1.0 -m scripts/wrynose-1.0.xml
 repo sync
 repo manifest -r -o release-source-lock.xml
-```
 
-For technician sign-off, archive the source lock, build settings, image checksum
-and validation report for each tested machine. The DDR qualification image
-uses separate U-Boot settings and has its own bench evidence.
-
-## Setup Yocto build environment
-* Set a machine that matches your board:
-
-| Machine | Command line | Product Page
-|---|---|---|
-|cl-imx93|export MACHINE=cl-imx93|Unified image for UCM-i.MX93 and MCM-i.MX93 EVKs; platform selected by U-Boot|
-|iot-link|export MACHINE=iot-link|[IOT-LINK Industrial IoT Gateway](https://www.compulab.com/products/iot-gateways/iot-link-industrial-iot-gateway/)|
-
-* Set up the environment whether new or already existing:
-```
-source compulab-setup-env build-${MACHINE}
-```
-
-##  Building rootfs image:
-* Build the common release image for the selected machine:
-```
+export MACHINE=cl-imx93   # Use iot-link for IOT-LINK.
+source compulab-setup-env "build-${MACHINE}"
 bitbake cl-imx9
-IMAGE=${BUILDDIR}/tmp/deploy/images/${MACHINE}/cl-imx9-${MACHINE}.rootfs.wic.zst
+IMAGE="$PWD/tmp/deploy/images/${MACHINE}/cl-imx9-${MACHINE}.rootfs.wic.zst"
+sha256sum "$IMAGE"
 ```
 
-## Deployment
-### From external media
-* On IOT-LINK the only external media available is USB
-* With USB, the bootloader loads from eMMC, and with SD card from the card itself
+Use a separate build directory per machine. Retain the source lock and checksum
+with the artifacts. See the matching product release notes for feature coverage.
 
-#### Host Machine
-```
-sudo zstd -dc  $(readlink -f $IMAGE) | sudo dd bs=1M status=progress of=/dev/sdX
-```
+## Install from removable media
 
-#### SoM
-* Power off
-* Insert the created media
-* short alt. boot jumper
-* Power on
+Select the whole removable disk with `lsblk`, back up its contents, and unmount
+its partitions. The command below overwrites that disk. Run it in Bash and
+replace `/dev/sdX` with the verified device.
 
-### UUU method
-#### Host Machine ####
-```
-cd ${BUILDDIR}/tmp/deploy/images/${MACHINE}
-sudo uuu -v -b emmc_all imx-boot-tagged cl-imx9-${MACHINE}.rootfs.wic.zst
+```bash
+set -o pipefail
+zstd -dc -- "$IMAGE" | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-#### SoM ####
-* Power off
-* Connect USB cable from host type A to SoM Serial Download microUSB
-* In EVK - short SDP boot jumper
-* Power on
+- For an EVK, insert the microSD card and follow its ALT.BOOT procedure to start
+  the card's U-Boot. Use the product's eMMC installation guide for persistent
+  installation with `cl-uboot` and `cl-deploy`.
+- For IOT-LINK, boot with the prepared USB drive attached. U-Boot starts from
+  eMMC. The release's USB boot partition includes a matching `boot.scr` and raw
+  `imx-boot`. Keep the pair together. The updater may write eMMC boot0 and reset
+  before Linux boots. Keep power connected until the update completes.
 
-## Optional target - bootloader only
+Use `findmnt -nro SOURCE /` to confirm the Linux root device.
+
+### Program eMMC via serial download
+
+Use the board's serial download procedure and [NXP UUU](https://github.com/nxp-imx/mfgtools/releases).
+This operation overwrites eMMC. From the deploy directory, pass the matching
+`imx-boot.tagged` and the decompressed WIC image to `uuu`. Use a temporary file
+with space for the complete decompressed image.
+
+```sh
+cd "$(dirname "$IMAGE")"
+zstd -d -- "$IMAGE" -o "cl-imx9-${MACHINE}.wic"
+sudo uuu -v -b emmc_all imx-boot.tagged "cl-imx9-${MACHINE}.wic"
 ```
-bitbake -k imx-boot
-bootloader_location=${BUILDDIR}/tmp/deploy/images/${MACHINE}/imx-boot
-```
+
+For a bootloader-only build, run `bitbake imx-boot`. The deploy directory
+contains the raw `imx-boot` and the serial-download `imx-boot.tagged`. Follow the
+product recovery guide for the appropriate artifact.
+
+## Suspend and RTC wake
+
+The `cl-imx9` image includes the NXP wireless suspend workaround for all three
+products. Use `systemctl suspend` so systemd can unload the active wireless
+drivers before suspend and reload them after wake. Expect a temporary wireless
+disconnect. Use the serial console for testing.
+
+To wake with an RTC alarm, identify the wake-capable RTC using the product
+guide, then use `rtcwake -d /dev/rtcX -s 30 -m no && systemctl suspend` as root.
+The `-m no` option sets the alarm, and systemd runs the wireless hook when it
+enters suspend. After wake, verify Wi-Fi traffic and Bluetooth recovery on
+configurations that include those interfaces.
