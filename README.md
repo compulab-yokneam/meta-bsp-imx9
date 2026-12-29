@@ -7,18 +7,20 @@
 Preferred OS for build host is Ubuntu 22.04.<br>
 It can be utilized with Docker: https://github.com/compulab-yokneam/yocker
 
-## Initialize repo manifests
-* NXP:
-```
+## Initialize the release candidate
+
+Use the same manifest for the UCM and MCM EVKs and for IOT-LINK.
+
+```sh
 mkdir compulab-nxp-bsp && cd compulab-nxp-bsp
-repo init -u https://github.com/nxp-imx/imx-manifest.git -b imx-linux-wrynose -m imx-6.18.20-2.0.0.xml
-```
-* CompuLab:
-```
-mkdir -p .repo/local_manifests
-wget --directory-prefix .repo/local_manifests https://raw.githubusercontent.com/compulab-yokneam/meta-bsp-imx9/release/wrynose-1.0/scripts/meta-bsp-imx9.xml
+repo init -u https://github.com/compulab-yokneam/meta-bsp-imx9.git -b release/wrynose-1.0-rc1 -m scripts/wrynose-1.0-rc1.xml
 repo sync
+repo manifest -r -o release-source-lock.xml
 ```
+
+For technician sign-off, archive the source lock, build settings, image checksum
+and validation report for each tested machine. The DDR qualification image
+uses separate U-Boot settings and has its own bench evidence.
 
 ## Setup Yocto build environment
 * Set a machine that matches your board:

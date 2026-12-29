@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='UTF-8'?>
 <manifest>
-    <remote fetch="https://github.com/compulab-yokneam" name="compulab"/>
-    <project name="meta-compulab" remote="compulab" revision="e78ed93a42b10110ab7521b83b5b3c1d417998e9" path="sources/meta-compulab"/>
-    <project name="meta-compulab-bsp" remote="compulab" revision="843a2fcacf1bbb759233cc7bccb5096c3f4e76ce" path="sources/meta-compulab-bsp"/>
-    <project name="meta-compulab-uefi" remote="compulab" revision="8c4a1077729f10c5bdea0a814cfc7bf062667ed7" path="sources/meta-compulab-uefi"/>
-    <project name="meta-bsp-imx9" remote="compulab" revision="release/wrynose-1.0" path="sources/meta-bsp-imx9" >
-        <linkfile src="tools/compulab-setup-env" dest="compulab-setup-env"/>
-    </project>
-
+  <remote fetch="https://github.com/compulab-yokneam" name="compulab" />
+  <project name="meta-compulab" remote="compulab" revision="122bc5fb352c3df0f432ccc1bc2e1b5fea5c3ffb" path="sources/meta-compulab" />
+  <project name="meta-compulab-bsp" remote="compulab" revision="950ae02e22b193e47b89e273092639f43ec47523" path="sources/meta-compulab-bsp" />
+  <project name="meta-compulab-uefi" remote="compulab" revision="8c4a1077729f10c5bdea0a814cfc7bf062667ed7" path="sources/meta-compulab-uefi" />
+  <project name="meta-bsp-imx9" remote="compulab" revision="release/wrynose-1.0-rc1" path="sources/meta-bsp-imx9">
+    <linkfile src="tools/compulab-setup-env" dest="compulab-setup-env" />
+  </project>
 </manifest>

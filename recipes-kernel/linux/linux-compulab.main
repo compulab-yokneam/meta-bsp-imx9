@@ -94,7 +94,9 @@ do_kernel_localversion:prepend() {
 PACKAGES =+ "linux-headers"
 FILES:linux-headers = "${exec_prefix}/src/linux* ${nonarch_base_libdir}/modules/${KERNEL_VERSION}/build"
 
-KERNEL_SPLIT_MODULES = "0"
+# External modules (including NXP WLAN) depend on individual kernel-module-*
+# packages. Keep the standard split; kernel-modules pulls in the complete set.
+KERNEL_SPLIT_MODULES = "1"
 
 EXTRA_OEMAKE += "debug=n  DEBUG=0 "
 

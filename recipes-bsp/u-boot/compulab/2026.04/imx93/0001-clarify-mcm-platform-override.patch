@@ -1,0 +1,31 @@
+From 40ebfb365d7442bde7916c9548118d63fddf108c Mon Sep 17 00:00:00 2001
+From: yaakov entin <yaakov.entin@compulab.co.il>
+Date: Mon, 14 Dec 2026 17:59:06 +0200
+Subject: [PATCH] imx93: clarify manual MCM platform override
+
+Upstream-Status: Inappropriate [CompuLab board-specific change]
+
+---
+ board/compulab/plat/imx93/board.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/board/compulab/plat/imx93/board.c b/board/compulab/plat/imx93/board.c
+index 5f8ac64be9a..c2d5c0d66b7 100644
+--- a/board/compulab/plat/imx93/board.c
++++ b/board/compulab/plat/imx93/board.c
+@@ -125,7 +125,11 @@ static const char *cl_imx93_detect_platform(void)
+ 	}
+ 
+ 	printf("WARN: unknown product '%s'; defaulting to UCM-i.MX93\n", product);
+-	printf("WARN: use 'setenv platform mcm-imx93' to override\n");
++	puts("WARN: for an SBC-MCM93, run these commands before booting:\n"
++	     "      setenv platform_detected mcm-imx93\n"
++	     "      setenv fdtfile sbc-mcm-imx93.dtb\n"
++	     "WARN: to keep the override, save it during a normal storage boot:\n"
++	     "      setenv platform mcm-imx93; saveenv\n");
+ 	return "ucm-imx93";
+ }
+ 
+-- 
+2.43.0
+
